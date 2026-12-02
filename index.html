@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadoras</title>
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5472712708719283" crossorigin="anonymous"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+        :root { --fundo:#0b0f14; --cartao:#151b24; --campo:#080c12; --borda:#293545; --texto:#f3f6fb; --suave:#9aa8bd; --azul:#2e83d7; --verde:#3ed8c5; }
+        * { box-sizing:border-box; }
+        body { min-height:100vh; margin:0; background:var(--fundo); color:var(--texto); font-family:'Inter',sans-serif; }
+        .topo { height:53px; border-top:1px solid var(--borda); border-bottom:1px solid var(--azul); display:flex; align-items:center; justify-content:space-between; padding:0 52px; }
+        .marca { display:flex; align-items:center; gap:8px; font:700 20px 'Space Grotesk',sans-serif; }
+        .icone { width:19px; height:19px; display:grid; place-items:center; border-radius:5px; background:var(--verde); color:#102329; font-size:13px; }
+        .atalhos { display:flex; gap:18px; }
+        .atalhos a { color:var(--suave); font:500 15px 'Inter',sans-serif; text-decoration:none; }
+        .principal { width:min(100% - 40px,1175px); min-height:calc(100vh - 53px); margin:auto; display:grid; grid-template-columns:1fr 420px; align-items:center; gap:80px; padding:32px 52px; }
+        .introducao h1 { margin:0 0 12px; font:700 clamp(42px,6vw,76px)/1 'Space Grotesk',sans-serif; letter-spacing:-2px; }
+        .introducao p { max-width:310px; margin:0; color:var(--suave); font:400 19px/1.5 'Inter',sans-serif; }
+        .calculadora { width:100%; min-height:337px; padding:20px; border:1px solid #222d3b; border-radius:14px; background:var(--cartao); box-shadow:0 16px 40px rgba(0,0,0,.22); }
+        .calculadora h2 { margin:0 0 14px; font:700 22px 'Space Grotesk',sans-serif; }
+        .abas { display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:3px; border-radius:6px; background:var(--campo); }
+        .aba { border:0; border-radius:5px; padding:8px; background:transparent; color:var(--suave); cursor:pointer; font:600 15px 'Inter',sans-serif; }
+        .aba.ativa { background:#293548; color:var(--texto); font-weight:700; }
+        .painel { display:none; }
+        .painel.ativo { display:block; }
+        .campo { margin-top:17px; }
+        .campo label { display:block; margin-bottom:8px; color:var(--suave); font:500 14px 'Inter',sans-serif; }
+        .campo input { width:100%; border:1px solid var(--borda); border-radius:6px; outline:0; padding:11px; background:var(--campo); color:var(--texto); font:500 20px 'IBM Plex Mono',monospace; }
+        #painel-precos #preco { font-size:42px; }
+        .campo input:focus { border-color:var(--verde); }
+        .resumo { display:grid; grid-template-columns:1fr auto; gap:8px; margin-top:12px; padding:12px 0; border-top:1px solid var(--borda); border-bottom:1px dotted var(--borda); color:var(--suave); font:400 16px 'Inter',sans-serif; }
+        .resumo strong { min-width:128px; color:var(--texto); font:500 16px 'IBM Plex Mono',monospace; text-align:right; white-space:nowrap; }
+        .resumo .desconto { color:var(--verde); }
+        .resultado-label { margin-top:13px; color:var(--suave); font:600 14px 'Inter',sans-serif; }
+        .resultado { min-height:62px; max-width:100%; overflow:hidden; color:var(--verde); font:600 clamp(34px, 9vw, 48px)/1.2 'IBM Plex Mono',monospace; letter-spacing:0; white-space:nowrap; }
+        .botao-calcular { width:100%; margin-top:10px; border:0; border-radius:7px; padding:10px; background:var(--verde); color:#09201f; cursor:pointer; font:600 16px 'Inter',sans-serif; }
+        .operacoes { display:grid; grid-template-columns:repeat(4,1fr); gap:7px; margin-top:18px; }
+        .operacoes button { border:1px solid var(--borda); border-radius:6px; padding:10px; background:var(--campo); color:var(--texto); cursor:pointer; font-size:16px; }
+        .operacoes button:hover { border-color:var(--verde); }
+        .mensagem { min-height:24px; margin-top:13px; color:var(--suave); font-size:12px; }
+        #resultadoBasico { min-height:42px; color:var(--verde); font:600 30px/1.3 'IBM Plex Mono',monospace; }
+        @media (max-width:760px) { .topo { padding:0 20px; } .marca { font-size:17px; } .atalhos a { font-size:13px; } .principal { width:min(100% - 24px,520px); grid-template-columns:1fr; gap:30px; padding:45px 0; } .introducao h1 { font-size:52px; } .introducao p { font-size:16px; } #painel-precos #preco { font-size:38px; } .resultado { font-size:38px; } #resultadoBasico { font-size:24px; } }
+        @media (max-width:760px) { #painel-precos #preco { font-size:32px; } }
+    </style>
+</head>
+<body>
+    <header class="topo">
+        <div class="marca"><span class="icone">=</span>Calculadoras</div>
+        <nav class="atalhos"><a href="#basica" onclick="mostrarPainel('basica')">Básica</a><a href="#precos" onclick="mostrarPainel('precos')">Preços</a></nav>
+    </header>
+    <main class="principal">
+        <section class="introducao"><h1>Calculadora</h1><p>Escolha a calculadora, informe os valores e veja o resultado de um jeito simples.</p></section>
+        <section class="calculadora" aria-label="Área da calculadora">
+            <h2>Calculadora</h2>
+            <div class="abas" role="tablist"><button class="aba ativa" id="aba-basica" onclick="mostrarPainel('basica')">Básica</button><button class="aba" id="aba-precos" onclick="mostrarPainel('precos')">Preços</button></div>
+            <div class="painel ativo" id="painel-basica">
+                <div class="campo"><label for="numero1">Primeiro número</label><input type="number" step="any" id="numero1" placeholder="Digite um número"></div>
+                <div class="campo"><label for="numero2">Segundo número</label><input type="number" step="any" id="numero2" placeholder="Digite outro número"></div>
+                <div class="operacoes"><button onclick="calcularBasico('+')">+</button><button onclick="calcularBasico('-')">−</button><button onclick="calcularBasico('*')">×</button><button onclick="calcularBasico('/')">÷</button></div>
+                <div class="mensagem" id="resultadoBasico">Escolha uma operação.</div>
+            </div>
+            <div class="painel" id="painel-precos">
+                <div class="campo"><label for="preco">Preço do produto</label><input type="text" inputmode="decimal" id="preco" placeholder="R$ 0,00" onfocus="prepararEntradaPreco()" onblur="formatarPreco()"></div>
+                <div class="resumo"><span>Preço cheio</span><strong id="precoCheio">R$ 0,00</strong><span>Desconto no PIX de 10%</span><strong class="desconto" id="descontoPix">− R$ 0,00</strong></div>
+                <div class="resultado-label">Total no PIX</div><div class="resultado" id="totalPix">R$ 0,00</div><button class="botao-calcular" onclick="calcularPreco()">Calcular</button>
+            </div>
+        </section>
+    </main>
+    <script>
+        const formatoReal = { style:'currency', currency:'BRL' };
+        function mostrarPainel(painel) { document.querySelectorAll('.painel').forEach((item) => item.classList.remove('ativo')); document.querySelectorAll('.aba').forEach((item) => item.classList.remove('ativa')); document.getElementById('painel-' + painel).classList.add('ativo'); document.getElementById('aba-' + painel).classList.add('ativa'); }
+        function calcularBasico(operacao) {
+            const campo1 = document.getElementById('numero1'); const campo2 = document.getElementById('numero2'); const resultado = document.getElementById('resultadoBasico'); const primeiro = Number(campo1.value); const segundo = Number(campo2.value);
+            if (campo1.value === '' || campo2.value === '') { resultado.textContent = 'Digite os dois números para calcular.'; return; }
+            if (operacao === '/' && segundo === 0) { resultado.textContent = 'Não é possível dividir por zero.'; return; }
+            const valores = { '+':primeiro + segundo, '-':primeiro - segundo, '*':primeiro * segundo, '/':primeiro / segundo }; resultado.textContent = 'Resultado: ' + valores[operacao].toLocaleString('pt-BR');
+        }
+        function obterPrecoNumerico() {
+            const valor = document.getElementById('preco').value.trim().replace(/R\$|\s/g, '');
+            if (valor === '') return NaN;
+            if (valor.includes(',')) return Number(valor.replace(/\./g, '').replace(',', '.'));
+            return Number(valor);
+        }
+        function prepararEntradaPreco() {
+            const preco = obterPrecoNumerico();
+            if (!Number.isNaN(preco)) document.getElementById('preco').value = String(preco);
+        }
+        function formatarPreco() {
+            const campoPreco = document.getElementById('preco'); const preco = obterPrecoNumerico();
+            if (!Number.isNaN(preco)) campoPreco.value = preco.toLocaleString('pt-BR', formatoReal);
+        }
+        function calcularPreco() {
+            const campoPreco = document.getElementById('preco'); const preco = obterPrecoNumerico();
+            if (Number.isNaN(preco) || preco < 0) { document.getElementById('precoCheio').textContent = 'Informe um preço válido'; document.getElementById('descontoPix').textContent = '− R$ 0,00'; document.getElementById('totalPix').textContent = 'R$ 0,00'; return; }
+            const desconto = preco * 0.10; const total = preco - desconto; document.getElementById('precoCheio').textContent = preco.toLocaleString('pt-BR', formatoReal); document.getElementById('descontoPix').textContent = '− ' + desconto.toLocaleString('pt-BR', formatoReal); document.getElementById('totalPix').textContent = total.toLocaleString('pt-BR', formatoReal);
+            campoPreco.value = preco.toLocaleString('pt-BR', formatoReal);
+        }
+    </script>
+</body>
+</html>
