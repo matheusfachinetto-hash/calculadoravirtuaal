@@ -42,6 +42,12 @@
         .pix small { display:block; margin-bottom:4px; font:400 13px 'Inter',sans-serif; color:var(--suave); }
         .pix .valor { font:500 16px 'IBM Plex Mono',monospace; font-variant-numeric:tabular-nums; }
         .pix .pix-valor { font:600 22px 'IBM Plex Mono',monospace; color:var(--verde); font-variant-numeric:tabular-nums; }
+        .pix-entrada { display:flex; flex-direction:column; gap:6px; min-width:0; }
+        .pix-entrada label { font:500 13px 'Inter',sans-serif; color:var(--suave); }
+        .pix-campo { display:flex; align-items:center; gap:8px; height:44px; padding:0 12px; border-radius:10px; border:1px solid var(--borda); background:var(--campo); }
+        .pix-campo:focus-within { border-color:var(--verde); }
+        .pix-campo span { font:500 14px 'Inter',sans-serif; color:var(--suave); }
+        .pix-campo input { width:130px; border:0; outline:0; background:transparent; color:var(--texto); font:500 18px 'IBM Plex Mono',monospace; font-variant-numeric:tabular-nums; }
 
         .palco { position:relative; min-width:0; display:flex; flex-direction:column; border-radius:24px; border:1px solid #1b2430; background:radial-gradient(120% 80% at 50% 0%, #17202b 0%, #0d1218 60%, var(--fundo) 100%); overflow:hidden; }
         .topo-palco { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:20px 24px; }
@@ -160,8 +166,14 @@
             </div>
 
             <div class="pix">
-                <div><small>Exemplo de preço</small><span class="valor">R$ 5.000,00</span></div>
-                <div style="text-align:right"><small>No PIX, com 10%</small><span class="pix-valor">R$ 4.500,00</span></div>
+                <div class="pix-entrada">
+                    <label for="preco">Preço do aparelho</label>
+                    <div class="pix-campo">
+                        <span>R$</span>
+                        <input id="preco" type="text" inputmode="decimal" value="5.000,00" autocomplete="off">
+                    </div>
+                </div>
+                <div style="text-align:right"><small>No PIX, com 10%</small><span class="pix-valor" id="pixValor">R$ 4.500,00</span></div>
             </div>
         </section>
 
@@ -189,13 +201,13 @@
                                     </div>
                                     <div class="campo-mini">
                                         <span class="rotulo-mini">Preço do produto</span>
-                                        <div class="caixa-mini">R$ 5.000,00</div>
+                                        <div class="caixa-mini" id="miniCaixa">R$ 5.000,00</div>
                                     </div>
                                     <div class="linhas-mini">
-                                        <div class="linha-mini"><span>Preço cheio</span><span>R$ 5.000,00</span></div>
-                                        <div class="linha-mini"><span>Desconto PIX 10%</span><span style="color:var(--verde)">− R$ 500,00</span></div>
+                                        <div class="linha-mini"><span>Preço cheio</span><span id="miniCheio">R$ 5.000,00</span></div>
+                                        <div class="linha-mini"><span>Desconto PIX 10%</span><span style="color:var(--verde)" id="miniDesc">− R$ 500,00</span></div>
                                     </div>
-                                    <div class="total-mini"><small>TOTAL NO PIX</small><strong>R$ 4.500,00</strong></div>
+                                    <div class="total-mini"><small>TOTAL NO PIX</small><strong id="miniTotal">R$ 4.500,00</strong></div>
                                     <div class="botao-mini">Calcular</div>
                                 </div>
                                 <div class="reflexo" id="reflexo"></div>
@@ -300,6 +312,37 @@
             pinta();
         });
         ang.addEventListener('change', () => cena.classList.remove('arrastando'));
+
+        // Preço digitável: atualiza o valor no PIX e a tela do aparelho
+        const campoPreco = document.getElementById('preco');
+        const pixValor = document.getElementById('pixValor');
+        const miniCaixa = document.getElementById('miniCaixa');
+        const miniCheio = document.getElementById('miniCheio');
+        const miniDesc = document.getElementById('miniDesc');
+        const miniTotal = document.getElementById('miniTotal');
+        const reais = (centavos) => (centavos / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        function leCentavos(texto) {
+            const limpo = texto.replace(/R\$|\s/g, '');
+            if (limpo === '') return 0;
+            const n = Number(limpo.replace(/\./g, '').replace(',', '.'));
+            return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) : 0;
+        }
+        function atualizaPreco() {
+            const cheio = leCentavos(campoPreco.value);
+            const desconto = Math.round(cheio * 0.1);
+            const total = cheio - desconto;
+            pixValor.textContent = reais(total);
+            miniCaixa.textContent = reais(cheio);
+            miniCheio.textContent = reais(cheio);
+            miniDesc.textContent = '− ' + reais(desconto);
+            miniTotal.textContent = reais(total);
+        }
+        campoPreco.addEventListener('input', atualizaPreco);
+        campoPreco.addEventListener('blur', () => {
+            campoPreco.value = (leCentavos(campoPreco.value) / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            atualizaPreco();
+        });
+        atualizaPreco();
 
         escolheCor(1);
         pinta();
