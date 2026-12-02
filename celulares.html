@@ -85,6 +85,9 @@
         .botao-mini { height:40px; border-radius:12px; background:var(--verde); color:#09201f; display:flex; align-items:center; justify-content:center; font:600 13px 'Inter',sans-serif; }
         .reflexo { position:absolute; inset:0; pointer-events:none; background:linear-gradient(105deg, rgba(255,255,255,0) 38%, rgba(255,255,255,.14) 50%, rgba(255,255,255,0) 62%); background-size:260% 100%; background-position:50% 0; }
         .ilha { position:absolute; left:50%; top:10px; width:84px; height:24px; margin-left:-42px; border-radius:999px; background:#000; }
+        .costas-foto { position:absolute; inset:0; display:none; background-size:cover; background-position:center; }
+        .com-foto .costas-foto { display:block; }
+        .com-foto .modulo { display:none; }
         .modulo { position:absolute; left:22px; top:22px; width:112px; height:112px; border-radius:28px; background:rgba(0,0,0,.06); box-shadow:inset 0 0 0 1px rgba(0,0,0,.08), 0 1px 0 rgba(255,255,255,.45); }
         .lente { position:absolute; width:46px; height:46px; border-radius:50%; background:radial-gradient(circle at 36% 34%, #3b4552 0%, #10151b 34%, #1b2129 56%, #c5cad1 60%, #6b727c 66%, #15181c 80%); }
         .lente.a { left:14px; top:14px; }
@@ -216,7 +219,8 @@
                         </div>
 
                         <div class="costas">
-                            <div class="modulo">
+                            <div class="costas-foto" id="costasFoto" role="img" aria-label="Foto real da traseira do iPhone 15 azul"></div>
+                        <div class="modulo">
                                 <i class="lente a"></i><i class="lente b"></i><i class="flash"></i><i class="mic"></i>
                             </div>
                         </div>
@@ -239,7 +243,7 @@
     <script>
         const cores = [
             { nome:'Preto',   back:'#2F3033', frame:'#3B3C40', edge:'#1E1F22' },
-            { nome:'Azul',    back:'#A9C8E0', frame:'#B7D3E8', edge:'#86A6C0' },
+            { nome:'Azul',    back:'#A9C8E0', frame:'#B7D3E8', edge:'#86A6C0', foto:'img/iphone15-azul-costas.jpg' },
             { nome:'Verde',   back:'#C5DBC7', frame:'#D2E4D4', edge:'#A0BBA3' },
             { nome:'Amarelo', back:'#F3E6A0', frame:'#F7EEB8', edge:'#D3C47F' },
             { nome:'Rosa',    back:'#F4D4DA', frame:'#F7DDE3', edge:'#D5B3BA' }
@@ -250,6 +254,7 @@
         const graus = document.getElementById('graus');
         const reflexo = document.getElementById('reflexo');
         const nomeCor = document.getElementById('nomeCor');
+        const costasFoto = document.getElementById('costasFoto');
         const botoesCor = document.querySelectorAll('.cor');
         const botoesPredef = document.querySelectorAll('.predef button');
         let rot = 24;
@@ -280,6 +285,9 @@
             aparelho.style.setProperty('--frame', c.frame);
             aparelho.style.setProperty('--edge', c.edge);
             nomeCor.textContent = c.nome;
+            // Foto real da traseira, quando existe para a cor escolhida
+            aparelho.classList.toggle('com-foto', Boolean(c.foto));
+            costasFoto.style.backgroundImage = c.foto ? `url('${c.foto}')` : '';
             botoesCor.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.ci) === i)));
         }
 
