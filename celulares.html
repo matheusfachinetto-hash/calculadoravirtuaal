@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Celulares · iPhone 15</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+        :root { --fundo:#0b0f14; --cartao:#151b24; --campo:#080c12; --borda:#293545; --texto:#f3f6fb; --suave:#9aa8bd; --azul:#2e83d7; --verde:#3ed8c5; }
+        * { box-sizing:border-box; }
+        body { margin:0; min-height:100vh; background:var(--fundo); color:var(--texto); font-family:'Inter',sans-serif; }
+
+        .topo { height:53px; border-top:1px solid var(--borda); border-bottom:1px solid var(--azul); display:flex; align-items:center; justify-content:space-between; padding:0 52px; }
+        .marca { display:flex; align-items:center; gap:8px; font:700 20px 'Space Grotesk',sans-serif; color:var(--texto); text-decoration:none; }
+        .icone { width:19px; height:19px; display:grid; place-items:center; border-radius:5px; background:var(--verde); color:#102329; font-size:13px; }
+        .atalhos { display:flex; gap:18px; }
+        .atalhos a { color:var(--suave); font:500 15px 'Inter',sans-serif; text-decoration:none; }
+        .atalhos a[aria-current="page"] { color:var(--texto); }
+
+        .principal { width:min(100% - 40px,1175px); margin:auto; display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:56px; align-items:start; padding:48px 0 72px; }
+        .info { display:flex; flex-direction:column; gap:30px; min-width:0; }
+        .etiqueta { font:600 12px 'Inter',sans-serif; letter-spacing:.14em; text-transform:uppercase; color:var(--verde); }
+        .info h1 { margin:12px 0 0; font:700 clamp(56px,7vw,72px)/1 'Space Grotesk',sans-serif; letter-spacing:-2px; }
+        .info .intro { margin:14px 0 0; max-width:460px; color:var(--suave); font:400 17px/1.6 'Inter',sans-serif; }
+        .bloco { display:flex; flex-direction:column; gap:10px; }
+        .rotulo { font:500 13px 'Inter',sans-serif; color:var(--suave); }
+        .rotulo b { color:var(--texto); font-weight:600; }
+        .chips { display:flex; flex-wrap:wrap; gap:8px; }
+        .chip { height:44px; padding:0 16px; border-radius:999px; border:1px solid var(--borda); background:transparent; color:var(--suave); font:600 14px 'Inter',sans-serif; cursor:pointer; }
+        .chip.ativo { background:#0f2a27; color:var(--verde); border-color:var(--verde); }
+        .chip:disabled { border-style:dashed; color:#5d6b80; cursor:not-allowed; }
+        .chip small { margin-left:8px; font-size:11px; font-weight:500; opacity:.8; }
+        .cores { display:flex; flex-wrap:wrap; gap:14px; padding:4px; }
+        .cor { width:40px; height:40px; padding:0; border:0; border-radius:999px; background:var(--c); cursor:pointer; outline:1px solid var(--borda); outline-offset:0; }
+        .cor[aria-pressed="true"] { outline:2px solid var(--verde); outline-offset:3px; }
+        .nota { font:400 12px 'Inter',sans-serif; color:#66758c; }
+        .linhas { display:flex; flex-direction:column; border-top:1px solid #1b2430; }
+        .linha { display:flex; justify-content:space-between; align-items:center; gap:24px; padding:13px 0; border-bottom:1px solid #1b2430; }
+        .linha span:first-child { font:400 15px 'Inter',sans-serif; color:var(--suave); }
+        .linha span:last-child { font:500 14px 'IBM Plex Mono',monospace; text-align:right; font-variant-numeric:tabular-nums; }
+        .pix { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:18px 20px; border-radius:16px; background:var(--cartao); border:1px solid #222d3b; }
+        .pix small { display:block; margin-bottom:4px; font:400 13px 'Inter',sans-serif; color:var(--suave); }
+        .pix .valor { font:500 16px 'IBM Plex Mono',monospace; font-variant-numeric:tabular-nums; }
+        .pix .pix-valor { font:600 22px 'IBM Plex Mono',monospace; color:var(--verde); font-variant-numeric:tabular-nums; }
+
+        .palco { position:relative; min-width:0; display:flex; flex-direction:column; border-radius:24px; border:1px solid #1b2430; background:radial-gradient(120% 80% at 50% 0%, #17202b 0%, #0d1218 60%, var(--fundo) 100%); overflow:hidden; }
+        .topo-palco { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:20px 24px; }
+        .dica { display:inline-flex; align-items:center; height:32px; padding:0 14px; border-radius:999px; background:var(--cartao); border:1px solid var(--borda); font:400 13px 'Inter',sans-serif; color:#b8c2d0; }
+        .graus { font:500 14px 'IBM Plex Mono',monospace; color:var(--suave); font-variant-numeric:tabular-nums; }
+        .cena { position:relative; height:620px; perspective:1400px; display:flex; align-items:center; justify-content:center; touch-action:none; cursor:grab; user-select:none; }
+        .cena.arrastando { cursor:grabbing; }
+        .cena.arrastando .aparelho { transition:none; }
+        .sombra { position:absolute; left:50%; bottom:6px; width:320px; height:36px; margin-left:-160px; border-radius:50%; background:radial-gradient(closest-side, rgba(0,0,0,.8), rgba(0,0,0,0)); pointer-events:none; }
+        .flutua { position:relative; width:270px; height:560px; transform-style:preserve-3d; animation:flutua 6s ease-in-out infinite; }
+        @keyframes flutua { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-10px); } }
+        .aparelho { position:absolute; inset:0; transform-style:preserve-3d; transition:transform .9s cubic-bezier(.2,.7,.2,1); --frame:#B7D3E8; --back:#A9C8E0; --edge:#86A6C0; }
+        .camada, .frente, .costas, .lateral { position:absolute; }
+        .camada { inset:0; border-radius:34px; background:var(--edge); }
+        .frente, .costas { inset:0; border-radius:34px; overflow:hidden; backface-visibility:hidden; -webkit-backface-visibility:hidden; }
+        .frente { background:var(--frame); transform:translateZ(15px); box-shadow:inset 0 0 0 1px rgba(255,255,255,.22); }
+        .costas { background:linear-gradient(135deg, rgba(255,255,255,.32) 0%, rgba(255,255,255,0) 45%), var(--back); transform:rotateY(180deg) translateZ(15px); box-shadow:inset 0 0 0 1px rgba(0,0,0,.08); }
+        .vidro { position:absolute; inset:8px; border-radius:27px; background:#050607; overflow:hidden; box-shadow:inset 0 0 0 1px rgba(255,255,255,.06); }
+        .tela { position:absolute; inset:0; padding:46px 14px 14px; display:flex; flex-direction:column; gap:12px; background:var(--fundo); font-family:'Inter',sans-serif; }
+        .marca-mini { display:flex; align-items:center; gap:8px; }
+        .marca-mini i { width:20px; height:20px; border-radius:6px; background:var(--verde); color:#102329; display:grid; place-items:center; font:600 12px 'IBM Plex Mono',monospace; font-style:normal; }
+        .marca-mini span { font:700 13px 'Space Grotesk',sans-serif; }
+        .tela .exemplo { font:600 9px 'Inter',sans-serif; letter-spacing:.12em; text-transform:uppercase; color:var(--suave); }
+        .tela h3 { margin:4px 0 0; font:700 20px/1.1 'Space Grotesk',sans-serif; }
+        .campo-mini { display:flex; flex-direction:column; gap:6px; }
+        .rotulo-mini { font-size:11px; color:var(--suave); }
+        .caixa-mini { height:40px; box-sizing:border-box; padding:0 12px; display:flex; align-items:center; border:1px solid #3a4656; border-radius:10px; font:500 15px 'IBM Plex Mono',monospace; }
+        .linhas-mini { display:flex; flex-direction:column; gap:8px; }
+        .linha-mini { display:flex; justify-content:space-between; gap:12px; font-size:12px; }
+        .linha-mini span:first-child { color:var(--suave); }
+        .linha-mini span:last-child { font:500 12px 'IBM Plex Mono',monospace; }
+        .total-mini { margin-top:auto; padding:14px; border-radius:14px; background:var(--cartao); border:1px solid var(--borda); display:flex; flex-direction:column; gap:6px; }
+        .total-mini small { font:600 10px 'Inter',sans-serif; letter-spacing:.08em; color:var(--suave); }
+        .total-mini strong { font:600 26px/1 'IBM Plex Mono',monospace; color:var(--verde); }
+        .botao-mini { height:40px; border-radius:12px; background:var(--verde); color:#09201f; display:flex; align-items:center; justify-content:center; font:600 13px 'Inter',sans-serif; }
+        .reflexo { position:absolute; inset:0; pointer-events:none; background:linear-gradient(105deg, rgba(255,255,255,0) 38%, rgba(255,255,255,.14) 50%, rgba(255,255,255,0) 62%); background-size:260% 100%; background-position:50% 0; }
+        .ilha { position:absolute; left:50%; top:10px; width:84px; height:24px; margin-left:-42px; border-radius:999px; background:#000; }
+        .modulo { position:absolute; left:22px; top:22px; width:112px; height:112px; border-radius:28px; background:rgba(0,0,0,.06); box-shadow:inset 0 0 0 1px rgba(0,0,0,.08), 0 1px 0 rgba(255,255,255,.45); }
+        .lente { position:absolute; width:46px; height:46px; border-radius:50%; background:radial-gradient(circle at 36% 34%, #3b4552 0%, #10151b 34%, #1b2129 56%, #c5cad1 60%, #6b727c 66%, #15181c 80%); }
+        .lente.a { left:14px; top:14px; }
+        .lente.b { left:52px; top:52px; }
+        .flash { position:absolute; left:76px; top:14px; width:16px; height:16px; border-radius:50%; background:radial-gradient(circle at 40% 40%, #fff6cc 0%, #e8d27a 45%, #8b7a3a 100%); }
+        .mic { position:absolute; left:80px; top:82px; width:6px; height:6px; border-radius:50%; background:#1b1f25; }
+        .lateral { left:50%; width:30px; border-radius:3px; background:var(--edge); }
+        .vol-1 { top:118px; height:34px; margin-left:-15px; transform:rotateY(-90deg) translateZ(135px); }
+        .vol-2 { top:170px; height:56px; margin-left:-15px; transform:rotateY(-90deg) translateZ(135px); }
+        .energia { top:196px; height:84px; margin-left:-15px; transform:rotateY(90deg) translateZ(135px); }
+
+        .controles { display:flex; flex-direction:column; gap:16px; padding:8px 24px 24px; }
+        .controles input[type="range"] { width:100%; accent-color:var(--verde); cursor:pointer; }
+        .predef { display:flex; flex-wrap:wrap; gap:8px; }
+        .predef button { height:44px; padding:0 18px; border-radius:12px; border:1px solid var(--borda); background:transparent; color:var(--suave); font:600 14px 'Inter',sans-serif; cursor:pointer; }
+        .predef button[aria-pressed="true"] { background:#26303d; color:var(--texto); border-color:#3a4656; }
+
+        @media (max-width:760px) {
+            .topo { padding:0 20px; }
+            .marca { font-size:17px; }
+            .atalhos { gap:14px; }
+            .atalhos a { font-size:13px; }
+            .principal { width:min(100% - 24px,520px); grid-template-columns:1fr; gap:36px; padding:36px 0 56px; }
+            .cena { height:600px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .flutua { animation:none; }
+            .aparelho { transition:none; }
+        }
+    </style>
+</head>
+<body>
+    <header class="topo">
+        <a class="marca" href="/"><span class="icone">=</span>Calculadoras</a>
+        <nav class="atalhos" aria-label="Principal">
+            <a href="/#basica">Básica</a>
+            <a href="/#precos">Preços</a>
+            <a href="/celulares.html" aria-current="page">Celulares</a>
+        </nav>
+    </header>
+
+    <main class="principal">
+        <section class="info">
+            <div>
+                <span class="etiqueta">Celulares</span>
+                <h1>iPhone 15</h1>
+                <p class="intro">Gire o aparelho, escolha a cor e veja como ele é antes de fechar a venda.</p>
+            </div>
+
+            <div class="bloco">
+                <span class="rotulo">Modelo</span>
+                <div class="chips" role="group" aria-label="Modelo">
+                    <button class="chip ativo" type="button" aria-pressed="true">iPhone 15</button>
+                    <button class="chip" type="button" disabled>iPhone 15 Plus<small>em breve</small></button>
+                    <button class="chip" type="button" disabled>iPhone 15 Pro<small>em breve</small></button>
+                </div>
+            </div>
+
+            <div class="bloco">
+                <span class="rotulo">Cor · <b id="nomeCor">Azul</b></span>
+                <div class="cores" role="group" aria-label="Cor">
+                    <button class="cor" type="button" data-ci="0" aria-label="Preto" style="--c:#2F3033"></button>
+                    <button class="cor" type="button" data-ci="1" aria-label="Azul" style="--c:#A9C8E0"></button>
+                    <button class="cor" type="button" data-ci="2" aria-label="Verde" style="--c:#C5DBC7"></button>
+                    <button class="cor" type="button" data-ci="3" aria-label="Amarelo" style="--c:#F3E6A0"></button>
+                    <button class="cor" type="button" data-ci="4" aria-label="Rosa" style="--c:#F4D4DA"></button>
+                </div>
+                <span class="nota">Cores aproximadas. Confira o aparelho na loja.</span>
+            </div>
+
+            <div class="linhas">
+                <div class="linha"><span>Tela</span><span>6,1 pol. Super Retina XDR</span></div>
+                <div class="linha"><span>Chip</span><span>A16 Bionic</span></div>
+                <div class="linha"><span>Câmera</span><span>48 MP + 12 MP</span></div>
+                <div class="linha"><span>Conexão</span><span>USB-C</span></div>
+                <div class="linha"><span>Resistência</span><span>IP68</span></div>
+                <div class="linha"><span>Dimensões</span><span>147,6 × 71,6 × 7,8 mm</span></div>
+                <div class="linha"><span>Peso</span><span>171 g</span></div>
+            </div>
+
+            <div class="pix">
+                <div><small>Exemplo de preço</small><span class="valor">R$ 5.000,00</span></div>
+                <div style="text-align:right"><small>No PIX, com 10%</small><span class="pix-valor">R$ 4.500,00</span></div>
+            </div>
+        </section>
+
+        <section class="palco" aria-label="Visualização 3D do iPhone 15. Arraste para girar ou use o controle deslizante.">
+            <div class="topo-palco">
+                <span class="dica">Arraste para girar</span>
+                <span class="graus" id="graus">24°</span>
+            </div>
+
+            <div class="cena" id="cena">
+                <div class="sombra" aria-hidden="true"></div>
+                <div class="flutua">
+                    <div class="aparelho" id="aparelho">
+                        <div class="lateral vol-1" aria-hidden="true"></div>
+                        <div class="lateral vol-2" aria-hidden="true"></div>
+                        <div class="lateral energia" aria-hidden="true"></div>
+
+                        <div class="frente">
+                            <div class="vidro">
+                                <div class="tela">
+                                    <div class="marca-mini"><i>=</i><span>Calculadoras</span></div>
+                                    <div>
+                                        <span class="exemplo">Exemplo</span>
+                                        <h3>Calculadora de preços</h3>
+                                    </div>
+                                    <div class="campo-mini">
+                                        <span class="rotulo-mini">Preço do produto</span>
+                                        <div class="caixa-mini">R$ 5.000,00</div>
+                                    </div>
+                                    <div class="linhas-mini">
+                                        <div class="linha-mini"><span>Preço cheio</span><span>R$ 5.000,00</span></div>
+                                        <div class="linha-mini"><span>Desconto PIX 10%</span><span style="color:var(--verde)">− R$ 500,00</span></div>
+                                    </div>
+                                    <div class="total-mini"><small>TOTAL NO PIX</small><strong>R$ 4.500,00</strong></div>
+                                    <div class="botao-mini">Calcular</div>
+                                </div>
+                                <div class="reflexo" id="reflexo"></div>
+                                <div class="ilha"></div>
+                            </div>
+                        </div>
+
+                        <div class="costas">
+                            <div class="modulo">
+                                <i class="lente a"></i><i class="lente b"></i><i class="flash"></i><i class="mic"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="controles">
+                <input type="range" id="ang" min="0" max="359" value="24" aria-label="Ângulo de rotação">
+                <div class="predef" role="group" aria-label="Ângulos prontos">
+                    <button type="button" data-deg="0">Frente</button>
+                    <button type="button" data-deg="90">Lateral</button>
+                    <button type="button" data-deg="180">Costas</button>
+                    <button type="button" data-deg="35">¾</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const cores = [
+            { nome:'Preto',   back:'#2F3033', frame:'#3B3C40', edge:'#1E1F22' },
+            { nome:'Azul',    back:'#A9C8E0', frame:'#B7D3E8', edge:'#86A6C0' },
+            { nome:'Verde',   back:'#C5DBC7', frame:'#D2E4D4', edge:'#A0BBA3' },
+            { nome:'Amarelo', back:'#F3E6A0', frame:'#F7EEB8', edge:'#D3C47F' },
+            { nome:'Rosa',    back:'#F4D4DA', frame:'#F7DDE3', edge:'#D5B3BA' }
+        ];
+        const aparelho = document.getElementById('aparelho');
+        const cena = document.getElementById('cena');
+        const ang = document.getElementById('ang');
+        const graus = document.getElementById('graus');
+        const reflexo = document.getElementById('reflexo');
+        const nomeCor = document.getElementById('nomeCor');
+        const botoesCor = document.querySelectorAll('.cor');
+        const botoesPredef = document.querySelectorAll('.predef button');
+        let rot = 24;
+        let arrasto = null;
+
+        // Espessura do aparelho: camadas empilhadas atrás das faces
+        for (let z = -14; z <= 14; z++) {
+            const camada = document.createElement('div');
+            camada.className = 'camada';
+            camada.style.transform = `translateZ(${z}px)`;
+            aparelho.prepend(camada);
+        }
+
+        const norma = (v) => ((Math.round(v) % 360) + 360) % 360;
+
+        function pinta() {
+            aparelho.style.transform = `rotateX(-6deg) rotateY(${rot}deg)`;
+            const d = norma(rot);
+            graus.textContent = d + '°';
+            ang.value = d;
+            reflexo.style.backgroundPosition = Math.round(50 + 50 * Math.sin(rot * Math.PI / 180)) + '% 0';
+            botoesPredef.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.deg) === d)));
+        }
+
+        function escolheCor(i) {
+            const c = cores[i];
+            aparelho.style.setProperty('--back', c.back);
+            aparelho.style.setProperty('--frame', c.frame);
+            aparelho.style.setProperty('--edge', c.edge);
+            nomeCor.textContent = c.nome;
+            botoesCor.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.ci) === i)));
+        }
+
+        botoesCor.forEach((b) => b.addEventListener('click', () => escolheCor(Number(b.dataset.ci))));
+
+        botoesPredef.forEach((b) => b.addEventListener('click', () => {
+            const alvo = Number(b.dataset.deg);
+            // gira pelo caminho mais curto até o ângulo escolhido
+            rot += ((alvo - norma(rot) + 540) % 360) - 180;
+            pinta();
+        }));
+
+        cena.addEventListener('pointerdown', (e) => {
+            arrasto = { x: e.clientX, r: rot };
+            cena.classList.add('arrastando');
+            cena.setPointerCapture(e.pointerId);
+        });
+        cena.addEventListener('pointermove', (e) => {
+            if (!arrasto) return;
+            rot = arrasto.r + (e.clientX - arrasto.x) * 0.6;
+            pinta();
+        });
+        const soltou = () => { arrasto = null; cena.classList.remove('arrastando'); };
+        cena.addEventListener('pointerup', soltou);
+        cena.addEventListener('pointercancel', soltou);
+
+        ang.addEventListener('input', () => {
+            rot = Number(ang.value);
+            cena.classList.add('arrastando');
+            pinta();
+        });
+        ang.addEventListener('change', () => cena.classList.remove('arrastando'));
+
+        escolheCor(1);
+        pinta();
+    </script>
+</body>
+</html>
