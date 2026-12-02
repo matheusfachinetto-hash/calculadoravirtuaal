@@ -8,6 +8,7 @@
         @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
         :root { --fundo:#0b0f14; --cartao:#151b24; --campo:#080c12; --borda:#293545; --texto:#f3f6fb; --suave:#9aa8bd; --azul:#2e83d7; --verde:#3ed8c5; }
         * { box-sizing:border-box; }
+        [hidden] { display:none !important; }
         body { margin:0; min-height:100vh; background:var(--fundo); color:var(--texto); font-family:'Inter',sans-serif; }
 
         .topo { height:53px; border-top:1px solid var(--borda); border-bottom:1px solid var(--azul); display:flex; align-items:center; justify-content:space-between; padding:0 52px; }
@@ -28,8 +29,6 @@
         .chips { display:flex; flex-wrap:wrap; gap:8px; }
         .chip { height:44px; padding:0 16px; border-radius:999px; border:1px solid var(--borda); background:transparent; color:var(--suave); font:600 14px 'Inter',sans-serif; cursor:pointer; }
         .chip.ativo { background:#0f2a27; color:var(--verde); border-color:var(--verde); }
-        .chip:disabled { border-style:dashed; color:#5d6b80; cursor:not-allowed; }
-        .chip small { margin-left:8px; font-size:11px; font-weight:500; opacity:.8; }
         .cores { display:flex; flex-wrap:wrap; gap:14px; padding:4px; }
         .cor { width:40px; height:40px; padding:0; border:0; border-radius:999px; background:var(--c); cursor:pointer; outline:1px solid var(--borda); outline-offset:0; }
         .cor[aria-pressed="true"] { outline:2px solid var(--verde); outline-offset:3px; }
@@ -99,6 +98,11 @@
         .vol-2 { top:170px; height:56px; margin-left:-15px; transform:rotateY(-90deg) translateZ(135px); }
         .energia { top:196px; height:84px; margin-left:-15px; transform:rotateY(90deg) translateZ(135px); }
 
+        /* iPhone 7: sequência de fotos reais do vídeo */
+        .sequencia { display:none; height:560px; width:auto; max-width:100%; border-radius:22px; box-shadow:0 30px 60px rgba(0,0,0,.5); pointer-events:none; user-select:none; -webkit-user-drag:none; }
+        .cena.modo-foto .sequencia { display:block; }
+        .cena.modo-foto .flutua, .cena.modo-foto .sombra { display:none; }
+
         .controles { display:flex; flex-direction:column; gap:16px; padding:8px 24px 24px; }
         .controles input[type="range"] { width:100%; accent-color:var(--verde); cursor:pointer; }
         .predef { display:flex; flex-wrap:wrap; gap:8px; }
@@ -133,20 +137,19 @@
         <section class="info">
             <div>
                 <span class="etiqueta">Celulares</span>
-                <h1>iPhone 15</h1>
-                <p class="intro">Gire o aparelho, escolha a cor e veja como ele é antes de fechar a venda.</p>
+                <h1 id="titulo">iPhone 15</h1>
+                <p class="intro" id="intro">Gire o aparelho, escolha a cor e veja como ele é antes de fechar a venda.</p>
             </div>
 
             <div class="bloco">
-                <span class="rotulo">Modelo</span>
-                <div class="chips" role="group" aria-label="Modelo">
-                    <button class="chip ativo" type="button" aria-pressed="true">iPhone 15</button>
-                    <button class="chip" type="button" disabled>iPhone 15 Plus<small>em breve</small></button>
-                    <button class="chip" type="button" disabled>iPhone 15 Pro<small>em breve</small></button>
+                <span class="rotulo">Aparelho</span>
+                <div class="chips" role="group" aria-label="Escolher aparelho">
+                    <button class="chip ativo" type="button" data-dev="15" aria-pressed="true">iPhone 15</button>
+                    <button class="chip" type="button" data-dev="7" aria-pressed="false">iPhone 7</button>
                 </div>
             </div>
 
-            <div class="bloco">
+            <div class="bloco" id="blocoCor">
                 <span class="rotulo">Cor · <b id="nomeCor">Azul</b></span>
                 <div class="cores" role="group" aria-label="Cor">
                     <button class="cor" type="button" data-ci="0" aria-label="Preto" style="--c:#2F3033"></button>
@@ -158,15 +161,7 @@
                 <span class="nota">Cores aproximadas. Confira o aparelho na loja.</span>
             </div>
 
-            <div class="linhas">
-                <div class="linha"><span>Tela</span><span>6,1 pol. Super Retina XDR</span></div>
-                <div class="linha"><span>Chip</span><span>A16 Bionic</span></div>
-                <div class="linha"><span>Câmera</span><span>48 MP + 12 MP</span></div>
-                <div class="linha"><span>Conexão</span><span>USB-C</span></div>
-                <div class="linha"><span>Resistência</span><span>IP68</span></div>
-                <div class="linha"><span>Dimensões</span><span>147,6 × 71,6 × 7,8 mm</span></div>
-                <div class="linha"><span>Peso</span><span>171 g</span></div>
-            </div>
+            <div class="linhas" id="specs"></div>
 
             <div class="pix">
                 <div class="pix-entrada">
@@ -180,7 +175,7 @@
             </div>
         </section>
 
-        <section class="palco" aria-label="Visualização 3D do iPhone 15. Arraste para girar ou use o controle deslizante.">
+        <section class="palco" id="palco" aria-label="Visualização do iPhone 15. Arraste para girar ou use o controle deslizante.">
             <div class="topo-palco">
                 <span class="dica">Arraste para girar</span>
                 <span class="graus" id="graus">24°</span>
@@ -220,21 +215,22 @@
 
                         <div class="costas">
                             <div class="costas-foto" id="costasFoto" role="img" aria-label="Foto real da traseira do iPhone 15 azul"></div>
-                        <div class="modulo">
+                            <div class="modulo">
                                 <i class="lente a"></i><i class="lente b"></i><i class="flash"></i><i class="mic"></i>
                             </div>
                         </div>
                     </div>
                 </div>
+                <img class="sequencia" id="sequencia" alt="Foto real do iPhone 7 girando">
             </div>
 
             <div class="controles">
                 <input type="range" id="ang" min="0" max="359" value="24" aria-label="Ângulo de rotação">
                 <div class="predef" role="group" aria-label="Ângulos prontos">
-                    <button type="button" data-deg="0">Frente</button>
-                    <button type="button" data-deg="90">Lateral</button>
-                    <button type="button" data-deg="180">Costas</button>
-                    <button type="button" data-deg="35">¾</button>
+                    <button type="button" data-vista="frente">Frente</button>
+                    <button type="button" data-vista="lateral">Lateral</button>
+                    <button type="button" data-vista="costas">Costas</button>
+                    <button type="button" data-vista="tres-quartos">¾</button>
                 </div>
             </div>
         </section>
@@ -248,17 +244,65 @@
             { nome:'Amarelo', back:'#F3E6A0', frame:'#F7EEB8', edge:'#D3C47F' },
             { nome:'Rosa',    back:'#F4D4DA', frame:'#F7DDE3', edge:'#D5B3BA' }
         ];
+
+        // Dados de cada aparelho. Para o iPhone 7, a rotação escolhe um quadro do vídeo.
+        const dispositivos = {
+            15: {
+                titulo: 'iPhone 15',
+                intro: 'Gire o aparelho, escolha a cor e veja como ele é antes de fechar a venda.',
+                inicio: 24,
+                vistas: { frente: 0, lateral: 90, costas: 180, 'tres-quartos': 35 },
+                specs: [
+                    ['Tela', '6,1 pol. Super Retina XDR'],
+                    ['Chip', 'A16 Bionic'],
+                    ['Câmera', '48 MP + 12 MP'],
+                    ['Conexão', 'USB-C'],
+                    ['Resistência', 'IP68'],
+                    ['Dimensões', '147,6 × 71,6 × 7,8 mm'],
+                    ['Peso', '171 g']
+                ]
+            },
+            7: {
+                titulo: 'iPhone 7',
+                intro: 'Arraste para ver o aparelho girando, com imagens reais do vídeo.',
+                inicio: 154,
+                vistas: { frente: 154, lateral: 91, costas: 0, 'tres-quartos': 51 },
+                specs: [
+                    ['Tela', '4,7 pol. Retina HD'],
+                    ['Chip', 'A10 Fusion'],
+                    ['Câmera', '12 MP'],
+                    ['Conexão', 'Lightning'],
+                    ['Resistência', 'IP67'],
+                    ['Dimensões', '138,3 × 67,1 × 7,1 mm'],
+                    ['Peso', '138 g']
+                ]
+            }
+        };
+
+        const QUADROS = 64;
         const aparelho = document.getElementById('aparelho');
         const cena = document.getElementById('cena');
+        const palco = document.getElementById('palco');
         const ang = document.getElementById('ang');
         const graus = document.getElementById('graus');
         const reflexo = document.getElementById('reflexo');
         const nomeCor = document.getElementById('nomeCor');
         const costasFoto = document.getElementById('costasFoto');
+        const sequencia = document.getElementById('sequencia');
+        const titulo = document.getElementById('titulo');
+        const intro = document.getElementById('intro');
+        const specs = document.getElementById('specs');
+        const blocoCor = document.getElementById('blocoCor');
         const botoesCor = document.querySelectorAll('.cor');
-        const botoesPredef = document.querySelectorAll('.predef button');
+        const botoesVista = document.querySelectorAll('[data-vista]');
+        const botoesDev = document.querySelectorAll('[data-dev]');
+        const reduzMovimento = window.matchMedia('(prefers-reduced-motion: reduce)');
+        let dev = 15;
         let rot = 24;
         let arrasto = null;
+        let quadroAtual = -1;
+        let animacao = null;
+        let quadrosCarregados = false;
 
         // Espessura do aparelho: camadas empilhadas atrás das faces
         for (let z = -14; z <= 14; z++) {
@@ -269,14 +313,27 @@
         }
 
         const norma = (v) => ((Math.round(v) % 360) + 360) % 360;
+        const quadroUrl = (i) => `img/iphone7/f${String(i).padStart(2, '0')}.webp`;
+
+        function carregaQuadros() {
+            if (quadrosCarregados) return;
+            quadrosCarregados = true;
+            for (let i = 0; i < QUADROS; i++) { const im = new Image(); im.src = quadroUrl(i); }
+        }
 
         function pinta() {
-            aparelho.style.transform = `rotateX(-6deg) rotateY(${rot}deg)`;
             const d = norma(rot);
             graus.textContent = d + '°';
             ang.value = d;
-            reflexo.style.backgroundPosition = Math.round(50 + 50 * Math.sin(rot * Math.PI / 180)) + '% 0';
-            botoesPredef.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.deg) === d)));
+            const vistas = dispositivos[dev].vistas;
+            botoesVista.forEach((b) => b.setAttribute('aria-pressed', String(vistas[b.dataset.vista] === d)));
+            if (dev === 15) {
+                aparelho.style.transform = `rotateX(-6deg) rotateY(${rot}deg)`;
+                reflexo.style.backgroundPosition = Math.round(50 + 50 * Math.sin(rot * Math.PI / 180)) + '% 0';
+            } else {
+                const i = Math.round(d / 360 * (QUADROS - 1));
+                if (i !== quadroAtual) { quadroAtual = i; sequencia.src = quadroUrl(i); }
+            }
         }
 
         function escolheCor(i) {
@@ -291,16 +348,63 @@
             botoesCor.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.ci) === i)));
         }
 
-        botoesCor.forEach((b) => b.addEventListener('click', () => escolheCor(Number(b.dataset.ci))));
-
-        botoesPredef.forEach((b) => b.addEventListener('click', () => {
-            const alvo = Number(b.dataset.deg);
+        function vaiPara(vista) {
+            const alvo = dispositivos[dev].vistas[vista];
             // gira pelo caminho mais curto até o ângulo escolhido
-            rot += ((alvo - norma(rot) + 540) % 360) - 180;
+            const fim = rot + (((alvo - norma(rot) + 540) % 360) - 180);
+            cancelAnimationFrame(animacao);
+            if (dev === 15 || reduzMovimento.matches) { rot = fim; pinta(); return; }
+            // iPhone 7: troca os quadros em uma animação curta
+            const de = rot;
+            const t0 = performance.now();
+            const passo = (agora) => {
+                const p = Math.min(1, (agora - t0) / 600);
+                rot = de + (fim - de) * (1 - Math.pow(1 - p, 3));
+                pinta();
+                if (p < 1) animacao = requestAnimationFrame(passo);
+            };
+            animacao = requestAnimationFrame(passo);
+        }
+
+        function trocaAparelho(novo) {
+            dev = novo;
+            const cfg = dispositivos[novo];
+            cancelAnimationFrame(animacao);
+            botoesDev.forEach((b) => {
+                const ligado = Number(b.dataset.dev) === novo;
+                b.classList.toggle('ativo', ligado);
+                b.setAttribute('aria-pressed', String(ligado));
+            });
+            titulo.textContent = cfg.titulo;
+            document.title = 'Celulares · ' + cfg.titulo;
+            intro.textContent = cfg.intro;
+            palco.setAttribute('aria-label', `Visualização do ${cfg.titulo}. Arraste para girar ou use o controle deslizante.`);
+            specs.textContent = '';
+            cfg.specs.forEach(([nome, valor]) => {
+                const linha = document.createElement('div');
+                linha.className = 'linha';
+                const a = document.createElement('span');
+                a.textContent = nome;
+                const b = document.createElement('span');
+                b.textContent = valor;
+                linha.append(a, b);
+                specs.append(linha);
+            });
+            // cor só existe para o iPhone 15 (o iPhone 7 tem a cor do vídeo)
+            blocoCor.hidden = novo !== 15;
+            cena.classList.toggle('modo-foto', novo !== 15);
+            if (novo !== 15) carregaQuadros();
+            quadroAtual = -1;
+            rot = cfg.inicio;
             pinta();
-        }));
+        }
+
+        botoesCor.forEach((b) => b.addEventListener('click', () => escolheCor(Number(b.dataset.ci))));
+        botoesVista.forEach((b) => b.addEventListener('click', () => vaiPara(b.dataset.vista)));
+        botoesDev.forEach((b) => b.addEventListener('click', () => trocaAparelho(Number(b.dataset.dev))));
 
         cena.addEventListener('pointerdown', (e) => {
+            cancelAnimationFrame(animacao);
             arrasto = { x: e.clientX, r: rot };
             cena.classList.add('arrastando');
             cena.setPointerCapture(e.pointerId);
@@ -315,6 +419,7 @@
         cena.addEventListener('pointercancel', soltou);
 
         ang.addEventListener('input', () => {
+            cancelAnimationFrame(animacao);
             rot = Number(ang.value);
             cena.classList.add('arrastando');
             pinta();
@@ -353,7 +458,7 @@
         atualizaPreco();
 
         escolheCor(1);
-        pinta();
+        trocaAparelho(15);
     </script>
 </body>
 </html>
