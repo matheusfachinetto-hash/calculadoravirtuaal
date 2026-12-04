@@ -4,14 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Orçamento de celular · Calculadoras</title>
-    <meta name="description" content="Monte um orçamento de celular com aparelho, serviços e desconto de 10% no PIX. O cálculo é feito no seu navegador, e você pode copiar o texto ou imprimir.">
+    <meta name="description" content="Monte um orçamento de celular com aparelho, serviços, desconto de 10% no PIX e desconto de aparelho na troca. O cálculo é feito no seu navegador, e você pode copiar o texto ou imprimir.">
     <link rel="stylesheet" href="site.css">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap');
 
         [hidden] { display: none !important; }
         button { font-family: inherit; }
-        input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
+        input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
 
         .orc { width: min(100% - 40px, 1120px); margin: 0 auto; padding: 48px 0 0; }
         .orc-intro { margin-bottom: 28px; }
@@ -47,9 +47,10 @@
 
         .lista-servicos { display: flex; flex-direction: column; border-top: 1px solid #1b2430; }
         .servico { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid #1b2430; }
-        .servico-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+        .servico-info { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
         .servico-nome { font-size: 15px; font-weight: 500; }
-        .servico-desc { font-size: 13px; color: var(--apagado); }
+        .seletor-linha { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--apagado); }
+        .seletor-linha select { height: 36px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--borda); background: var(--campo); color: var(--texto); font: 500 14px 'Inter', sans-serif; }
         .servico-acoes { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
         .servico-acoes input { width: 130px; height: 44px; box-sizing: border-box; padding: 0 12px; text-align: right; border-radius: 12px; border: 1px solid var(--borda); background: var(--campo); color: var(--texto); font: 500 15px 'IBM Plex Mono', monospace; font-variant-numeric: tabular-nums; }
         .remover { min-height: 44px; padding: 0 8px; border: 0; background: transparent; color: var(--suave); text-decoration: underline; font: 500 13px 'Inter', sans-serif; cursor: pointer; }
@@ -62,6 +63,7 @@
         .switch[aria-checked="true"] { background: var(--verde); }
         .switch span { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #0b0f14; transition: transform .2s ease; }
         .switch[aria-checked="true"] span { transform: translateX(22px); }
+        .campos-troca { display: flex; flex-direction: column; gap: 16px; }
 
         .resumo { position: sticky; top: 24px; background: #101620; border: 1px solid var(--borda); border-radius: 18px; padding: 26px; display: flex; flex-direction: column; gap: 18px; }
         .resumo-linha { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; font-size: 15px; }
@@ -85,6 +87,12 @@
         .btn-secundario { min-height: 48px; border-radius: 12px; border: 1px solid #3a4656; background: transparent; color: var(--texto); font: 600 15px 'Inter', sans-serif; cursor: pointer; }
         .ajuda { margin: -4px 0 0; font-size: 12px; color: var(--apagado); text-align: center; }
         .avisos { min-height: 20px; margin: 0; font-size: 14px; color: var(--verde); text-align: center; }
+
+        .contato-orc { display: flex; flex-direction: column; gap: 6px; padding-top: 18px; border-top: 1px solid var(--borda); }
+        .contato-titulo { margin: 0; font-size: 14px; color: var(--suave); }
+        .contato-nome { margin: 0; font-size: 15px; font-weight: 600; }
+        .btn-whatsapp { display: flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 6px; border-radius: 12px; border: 1px solid var(--verde); color: var(--verde); text-decoration: none; font: 600 15px 'Inter', sans-serif; }
+        .btn-whatsapp:hover { background: rgba(62, 216, 197, .08); }
         .so-impressao { display: none; margin: 0; font-size: 13px; color: var(--apagado); }
 
         .conteudo-orc { margin-top: 56px; padding: 0 0 56px; border-top: 1px solid #1b2430; }
@@ -132,7 +140,7 @@
         <div class="orc-intro">
             <span class="etiqueta">Orçamentos</span>
             <h1>Orçamento de celular</h1>
-            <p>Preencha o aparelho e os serviços. O total e o valor no PIX mudam enquanto você digita.</p>
+            <p>Preencha o aparelho, os serviços e a troca. O total e o valor no PIX mudam enquanto você digita.</p>
         </div>
 
         <div class="orc-grid">
@@ -169,8 +177,8 @@
                     </div>
 
                     <div class="chips" role="group" aria-label="Adicionar serviço">
-                        <button type="button" data-servico="pelicula">+ Película</button>
-                        <button type="button" data-servico="capa">+ Capa</button>
+                        <button type="button" data-servico="pelicula">+ Película de hidrogel</button>
+                        <button type="button" data-servico="capa">+ Capa de silicone</button>
                         <button type="button" data-servico="carregador">+ Carregador</button>
                         <button type="button" data-servico="instalacao">+ Instalação</button>
                     </div>
@@ -189,9 +197,33 @@
                         <button type="button" class="switch" id="chave-pix" role="switch" aria-checked="true" aria-label="Desconto de 10% no PIX"><span aria-hidden="true"></span></button>
                     </div>
 
-                    <div class="campo">
-                        <label for="desconto-extra">Desconto extra (R$)</label>
-                        <input id="desconto-extra" class="valor" type="text" inputmode="numeric" value="R$ 0,00">
+                    <div class="linha-switch">
+                        <div>
+                            <strong>Desconto de aparelho na troca</strong>
+                            <span>Abate o valor do aparelho que o cliente entrega</span>
+                        </div>
+                        <button type="button" class="switch" id="chave-troca" role="switch" aria-checked="false" aria-label="Desconto de aparelho na troca"><span aria-hidden="true"></span></button>
+                    </div>
+
+                    <div class="campos-troca" id="campos-troca" hidden>
+                        <div class="linha-2">
+                            <div class="campo">
+                                <label for="troca-nome">Nome do aparelho na troca</label>
+                                <input id="troca-nome" type="text" placeholder="Ex.: iPhone 11 64 GB" autocomplete="off">
+                            </div>
+                            <div class="campo">
+                                <label for="troca-valor">Valor da troca</label>
+                                <input id="troca-valor" class="valor" type="text" inputmode="numeric" value="R$ 0,00">
+                            </div>
+                        </div>
+
+                        <div class="linha-switch">
+                            <div>
+                                <strong>Somar com o desconto do PIX</strong>
+                                <span id="texto-somar">A troca abate primeiro, e o 10% do PIX incide sobre o valor restante.</span>
+                            </div>
+                            <button type="button" class="switch" id="chave-somar" role="switch" aria-checked="true" aria-label="Somar a troca com o desconto do PIX"><span aria-hidden="true"></span></button>
+                        </div>
                     </div>
                 </section>
 
@@ -221,9 +253,10 @@
                     <span class="rotulo">Subtotal</span>
                     <span class="valor" id="resumo-subtotal"></span>
                 </div>
-                <div class="resumo-linha">
-                    <span class="rotulo">Desconto extra</span>
-                    <span class="valor" id="resumo-extra"></span>
+
+                <div class="resumo-linha" id="linha-troca" hidden>
+                    <span class="rotulo" id="resumo-troca-rotulo">Troca</span>
+                    <span class="valor" id="resumo-troca"></span>
                 </div>
 
                 <hr class="separador">
@@ -236,7 +269,7 @@
                 <div class="caixa-pix" id="caixa-pix">
                     <div>
                         <strong>No PIX</strong>
-                        <span>Com 10% de desconto</span>
+                        <span id="resumo-pix-legenda">Com 10% de desconto</span>
                     </div>
                     <span class="valor" id="resumo-pix"></span>
                 </div>
@@ -249,13 +282,19 @@
                     <button type="button" class="btn-secundario" id="copiar">Copiar texto</button>
                     <p class="avisos" id="avisos" role="status"></p>
                 </div>
+
+                <div class="contato-orc">
+                    <p class="contato-titulo">Dúvidas? Chame no WhatsApp</p>
+                    <p class="contato-nome">Matheus</p>
+                    <a class="btn-whatsapp" href="https://wa.me/5554999297989" target="_blank" rel="noopener">(54) 99929-7989</a>
+                </div>
             </aside>
         </div>
 
         <section class="conteudo-orc">
             <h2>Como usar este orçamento</h2>
-            <p>Escolha o estado do aparelho, informe o valor e adicione os serviços. Cada serviço pode ter o valor ajustado no próprio campo, e o botão Remover tira o item do orçamento.</p>
-            <p>Com o desconto de 10% no PIX ligado, o resumo mostra o valor no PIX. O cálculo é feito sobre o total depois do desconto extra. Se o desconto no PIX estiver desligado, a linha do PIX some do resumo.</p>
+            <p>Escolha o estado do aparelho, informe o valor e adicione os serviços. Em cada serviço você escolhe o acabamento ou a cor, e pode ajustar o valor no próprio campo. O botão Remover tira o item do orçamento.</p>
+            <p>Com o desconto de 10% no PIX ligado, o resumo mostra o valor no PIX. Se houver aparelho na troca, a chave "Somar" decide a ordem: ligada, a troca abate primeiro e o 10% incide sobre o valor restante; desligada, a troca e o desconto do PIX não se somam.</p>
             <p>Use Copiar texto para mandar o orçamento por mensagem. Use Gerar orçamento para imprimir ou salvar em PDF. Os valores são estimativas, e nada do que você digita é enviado para o site.</p>
         </section>
     </main>
@@ -288,19 +327,28 @@
         };
 
         const CATALOGO = {
-            pelicula: { nome: 'Película de vidro', desc: 'Aplicação na loja', cents: 3990 },
-            capa: { nome: 'Capa de silicone', desc: 'Cor preta', cents: 4990 },
-            carregador: { nome: 'Carregador', desc: '', cents: 0 },
-            instalacao: { nome: 'Instalação', desc: '', cents: 0 }
+            pelicula: { nome: 'Película de hidrogel', cents: 3990, rotulo: 'Acabamento', opcoes: ['Transparente', 'Fosca', 'De privacidade'], padrao: 'Transparente' },
+            capa: { nome: 'Capa de silicone', cents: 4990, rotulo: 'Cor', opcoes: ['Transparente', 'Preta', 'Azul', 'Cinza', 'Verde'], padrao: 'Preta' },
+            carregador: { nome: 'Carregador', cents: 0, rotulo: null, opcoes: null, padrao: null },
+            instalacao: { nome: 'Instalação', cents: 0, rotulo: null, opcoes: null, padrao: null }
         };
 
-        let servicos = [{ ...CATALOGO.pelicula }, { ...CATALOGO.capa }];
+        const criaServico = (tipo) => {
+            const c = CATALOGO[tipo];
+            return { tipo, nome: c.nome, cents: c.cents, rotulo: c.rotulo, opcoes: c.opcoes, variante: c.padrao };
+        };
+        const tituloServico = (s) => (s.variante ? s.nome + ' (' + s.variante + ')' : s.nome);
+
+        let servicos = [criaServico('pelicula'), criaServico('capa')];
         let estado = 'Seminovo';
 
         const modelo = $('modelo');
         const valorAparelho = $('valor-aparelho');
-        const descontoExtra = $('desconto-extra');
         const chavePix = $('chave-pix');
+        const chaveTroca = $('chave-troca');
+        const chaveSomar = $('chave-somar');
+        const trocaNome = $('troca-nome');
+        const trocaValor = $('troca-valor');
         const listaServicos = $('lista-servicos');
         const avisos = $('avisos');
 
@@ -308,14 +356,22 @@
             const aparelho = lerCentavos(valorAparelho.value);
             const cServicos = servicos.reduce((soma, s) => soma + s.cents, 0);
             const subtotal = aparelho + cServicos;
-            const extra = Math.min(lerCentavos(descontoExtra.value), subtotal);
-            const total = subtotal - extra;
+
+            const trocaAtiva = chaveTroca.getAttribute('aria-checked') === 'true';
+            const troca = trocaAtiva ? Math.min(lerCentavos(trocaValor.value), subtotal) : 0;
+            const total = subtotal - troca;
+
             const pixAtivo = chavePix.getAttribute('aria-checked') === 'true';
-            const desconto = pixAtivo ? Math.round(total * 0.1) : 0;
+            const somar = chaveSomar.getAttribute('aria-checked') === 'true';
+            // com troca e "Somar" desligado, a troca e o PIX não se somam
+            const pixComDesconto = pixAtivo && (troca === 0 || somar);
+            const pix = pixComDesconto ? total - Math.round(total * 0.1) : total;
+
             return {
                 modelo: modelo.value.trim() || 'Aparelho sem modelo',
-                estado, aparelho, cServicos, subtotal, extra, total, pixAtivo,
-                pix: total - desconto
+                estado, aparelho, cServicos, subtotal,
+                trocaAtiva, troca, trocaNome: trocaNome.value.trim(),
+                total, somar, pixAtivo, pixComDesconto, pix
             };
         }
 
@@ -331,11 +387,26 @@
                 nome.className = 'servico-nome';
                 nome.textContent = s.nome;
                 info.append(nome);
-                if (s.desc) {
-                    const desc = document.createElement('span');
-                    desc.className = 'servico-desc';
-                    desc.textContent = s.desc;
-                    info.append(desc);
+
+                if (s.opcoes) {
+                    const rotulo = document.createElement('label');
+                    rotulo.className = 'seletor-linha';
+                    const texto = document.createElement('span');
+                    texto.textContent = s.rotulo + ':';
+                    const seletor = document.createElement('select');
+                    s.opcoes.forEach((o) => {
+                        const opt = document.createElement('option');
+                        opt.value = o;
+                        opt.textContent = o;
+                        opt.selected = o === s.variante;
+                        seletor.append(opt);
+                    });
+                    seletor.addEventListener('change', () => {
+                        s.variante = seletor.value;
+                        atualiza();
+                    });
+                    rotulo.append(texto, seletor);
+                    info.append(rotulo);
                 }
 
                 const acoes = document.createElement('div');
@@ -346,7 +417,7 @@
                 preco.inputMode = 'numeric';
                 preco.className = 'valor';
                 preco.value = reais(s.cents);
-                preco.setAttribute('aria-label', 'Valor de ' + s.nome);
+                preco.setAttribute('aria-label', 'Valor de ' + tituloServico(s));
                 preco.addEventListener('input', () => {
                     s.cents = mascara(preco);
                     atualiza();
@@ -356,7 +427,7 @@
                 remover.type = 'button';
                 remover.className = 'remover';
                 remover.textContent = 'Remover';
-                remover.setAttribute('aria-label', 'Remover ' + s.nome);
+                remover.setAttribute('aria-label', 'Remover ' + tituloServico(s));
                 remover.addEventListener('click', () => {
                     servicos = servicos.filter((x) => x !== s);
                     renderServicos();
@@ -382,16 +453,27 @@
             lista.textContent = '';
             servicos.forEach((s) => {
                 const li = document.createElement('li');
-                li.textContent = s.nome + ': ' + reais(s.cents);
+                li.textContent = tituloServico(s) + ': ' + reais(s.cents);
                 lista.append(li);
             });
             lista.hidden = servicos.length === 0;
 
             $('resumo-subtotal').textContent = reais(r.subtotal);
-            $('resumo-extra').textContent = negativo(r.extra);
+
+            $('linha-troca').hidden = !r.trocaAtiva;
+            $('resumo-troca-rotulo').textContent = 'Troca' + (r.trocaNome ? ': ' + r.trocaNome : ' (aparelho na troca)');
+            $('resumo-troca').textContent = negativo(r.troca);
+
             $('resumo-total').textContent = reais(r.total);
+
             $('caixa-pix').hidden = !r.pixAtivo;
             $('resumo-pix').textContent = reais(r.pix);
+            $('resumo-pix-legenda').textContent = r.pixComDesconto ? 'Com 10% de desconto' : 'Sem desconto de 10% com a troca';
+
+            $('campos-troca').hidden = !r.trocaAtiva;
+            $('texto-somar').textContent = r.somar
+                ? 'A troca abate primeiro, e o 10% do PIX incide sobre o valor restante.'
+                : 'Com a troca, o PIX não tem o desconto de 10%.';
         }
 
         function textoOrcamento() {
@@ -399,13 +481,18 @@
             const linhas = ['Orçamento de celular', '', 'Aparelho: ' + r.modelo + ' (' + r.estado + ') — ' + reais(r.aparelho)];
             if (servicos.length) {
                 linhas.push('Serviços:');
-                servicos.forEach((s) => linhas.push('- ' + s.nome + ': ' + reais(s.cents)));
+                servicos.forEach((s) => linhas.push('- ' + tituloServico(s) + ': ' + reais(s.cents)));
             }
             linhas.push('', 'Subtotal: ' + reais(r.subtotal));
-            if (r.extra > 0) linhas.push('Desconto extra: ' + negativo(r.extra));
+            if (r.trocaAtiva) {
+                linhas.push('Troca' + (r.trocaNome ? ' (' + r.trocaNome + ')' : '') + ': ' + negativo(r.troca));
+            }
             linhas.push('Total: ' + reais(r.total));
-            if (r.pixAtivo) linhas.push('No PIX (10% de desconto): ' + reais(r.pix));
+            if (r.pixAtivo) {
+                linhas.push('No PIX' + (r.pixComDesconto ? ' (10% de desconto)' : ' (sem desconto de 10% com a troca)') + ': ' + reais(r.pix));
+            }
             linhas.push('', 'Estimativa. Confirme disponibilidade, garantia e condições de pagamento antes de fechar a venda.');
+            linhas.push('Dúvidas: Matheus, WhatsApp (54) 99929-7989');
             return linhas.join('\n');
         }
 
@@ -441,22 +528,25 @@
         // adicionar serviço pelos chips
         document.querySelectorAll('[data-servico]').forEach((b) => {
             b.addEventListener('click', () => {
-                servicos.push({ ...CATALOGO[b.dataset.servico] });
+                servicos.push(criaServico(b.dataset.servico));
                 renderServicos();
                 atualiza();
             });
         });
 
-        // interruptor do desconto no PIX
-        chavePix.addEventListener('click', () => {
-            const ligado = chavePix.getAttribute('aria-checked') !== 'true';
-            chavePix.setAttribute('aria-checked', String(ligado));
+        // interruptores
+        const alterna = (chave) => {
+            chave.setAttribute('aria-checked', String(chave.getAttribute('aria-checked') !== 'true'));
             atualiza();
-        });
+        };
+        chavePix.addEventListener('click', () => alterna(chavePix));
+        chaveTroca.addEventListener('click', () => alterna(chaveTroca));
+        chaveSomar.addEventListener('click', () => alterna(chaveSomar));
 
         modelo.addEventListener('input', atualiza);
+        trocaNome.addEventListener('input', atualiza);
         valorAparelho.addEventListener('input', () => { mascara(valorAparelho); atualiza(); });
-        descontoExtra.addEventListener('input', () => { mascara(descontoExtra); atualiza(); });
+        trocaValor.addEventListener('input', () => { mascara(trocaValor); atualiza(); });
 
         $('copiar').addEventListener('click', copiaTexto);
         $('gerar').addEventListener('click', () => {
